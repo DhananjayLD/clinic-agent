@@ -29,7 +29,7 @@ CLINIC_INFO = """
 # 2. Gemini AI Client सेट करा
 # ==========================================
 # इथे तुमची AQ. ने सुरू होणारी Gemini API Key टाका
-client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"]
+client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 # ==========================================
 # 3. Google Sheets Client सेट करा
