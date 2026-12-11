@@ -15,15 +15,18 @@ from google.oauth2.service_account import Credentials
 from datetime import datetime
 
 # ==========================================
-# 1. क्लिनिकची माहिती (इथे तुमचं खरं नाव, फी वगैरे टाका)
+# 1. क्लिनिकची माहिती (तुमची दिलेली माहिती)
 # ==========================================
 CLINIC_INFO = """
-क्लिनिकचे नाव: आरोग्य क्लिनिक
-डॉक्टरांचे नाव: डॉ. अमित देशपांडे
-वेळ: सकाळी १० ते दुपारी १, आणि संध्याकाळी ५ ते रात्री ८.
-फी: ३०० रुपये.
-पत्ता: दुकान क्र. १, गांधी चौक, पुणे.
-फोन: ९८७६५४३२१०
+क्लिनिकचे नाव: संजीवनी हॉस्पिटल
+डॉक्टरांचे नाव: डॉ. सारंग वसंत रायटर (BHMS)
+वेळ: सकाळी ११ ते दुपारी १, संध्याकाळी ५.३० ते रात्री १० वाजेपर्यंत (रविवार बंद)
+फी: ५०० रुपये (UPI आणि रोख स्वीकारले जाते)
+पत्ता: गल्ली क्रमांक ३, उदय नगर, नागपूर
+फोन: ९३७३००३१२१
+सुविधा: इंजेक्शन, सलाइन
+कागदपत्रे: कृपया जुने वैद्यकीय रिपोर्ट्स घेऊन या.
+आपत्कालीन: जर तातडीची गरज असेल तर कृपया थेट क्लिनिकला भेट द्या किंवा १०८ वर कॉल करा.
 """
 
 # ==========================================
@@ -38,7 +41,6 @@ client = genai.Client(api_key=GEMINI_KEY)
 # 3. Google Sheets Client सेट करा
 # ==========================================
 try:
-    # private_key मधील \n चिन्हांना खऱ्या नवीन ओळींमध्ये बदला
     GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
     creds = Credentials.from_service_account_info(
         GCP_INFO, 
@@ -50,10 +52,26 @@ except Exception as e:
     st.error(f"Google Sheet जोडण्यात अडचण: {e}")
 
 # ==========================================
-# 4. Streamlit UI
+# 4. Streamlit UI (Professional Design + फोटो)
 # ==========================================
-st.set_page_config(page_title="क्लिनिक AI एजंट", page_icon="🏥")
-st.title("🏥 क्लिनिक AI एजंट")
+st.set_page_config(page_title="संजीवनी हॉस्पिटल", page_icon="🏥", layout="wide")
+
+# डॉक्टरांचा आणि क्लिनिकचा फोटो दाखवा
+col1, col2 = st.columns([1, 2])
+with col1:
+    try:
+        st.image("doctor.jpg", caption="डॉ. सारंग वसंत रायटर (BHMS)", use_container_width=True)
+    except:
+        st.info("डॉक्टरांचा फोटो इथे दिसेल (doctor.jpg)")
+with col2:
+    try:
+        st.image("clinic.jpg", caption="संजीवनी हॉस्पिटल", use_container_width=True)
+    except:
+        st.info("क्लिनिकचा फोटो इथे दिसेल (clinic.jpg)")
+
+st.markdown("---")  # एक सुंदर आडवी रेष
+
+st.title("🏥 संजीवनी हॉस्पिटल AI एजंट")
 st.write("नमस्कार! मी तुमचा क्लिनिक सहाय्यक आहे. काही विचारायचं आहे का?")
 
 # ==========================================
@@ -108,7 +126,7 @@ if prompt := st.chat_input("तुमचा प्रश्न इथे लि�
                     contents.append({"role": role, "parts": [{"text": msg["content"]}]})
                 
                 response = client.models.generate_content(
-                    model="gemini-3.8-flash", # किंवा तुमचं मॉडेल
+                    model="gemini-3.8-flash", # नवीन मॉडेल
                     contents=contents,
                     config=genai.types.GenerateContentConfig(
                         system_instruction=system_prompt
