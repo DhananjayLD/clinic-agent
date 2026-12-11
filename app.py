@@ -108,7 +108,7 @@ if prompt := st.chat_input("तुमचा प्रश्न इथे लि�
                     contents.append({"role": role, "parts": [{"text": msg["content"]}]})
                 
                 response = client.models.generate_content(
-                    model="gemini-2.0-flash", # किंवा तुमचं मॉडेल
+                    model="gemini-3.8-flash", # किंवा तुमचं मॉडेल
                     contents=contents,
                     config=genai.types.GenerateContentConfig(
                         system_instruction=system_prompt
