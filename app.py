@@ -18,8 +18,8 @@ from datetime import datetime
 # 1. क्लिनिकची माहिती (तुमची दिलेली माहिती)
 # ==========================================
 CLINIC_INFO = """
-क्लिनिकचे नाव: संजीवनी हॉस्पिटल
-डॉक्टरांचे नाव: डॉ. सारंग वसंत रायटर (BHMS)
+क्लिनिकचे नाव: संजीवन क्लिनिक अँड हॉस्पिटल
+डॉक्टरांचे नाव: Dr. Sarang Vasant Raiter(BHMS)
 वेळ: सकाळी ११ ते दुपारी १, संध्याकाळी ५.३० ते रात्री १० वाजेपर्यंत (रविवार बंद)
 फी: ५०० रुपये (UPI आणि रोख स्वीकारले जाते)
 पत्ता: गल्ली क्रमांक ३, उदय नगर, नागपूर
@@ -54,7 +54,7 @@ except Exception as e:
 # ==========================================
 # 4. Streamlit UI (Professional Design + फोटो)
 # ==========================================
-st.set_page_config(page_title="संजीवनी हॉस्पिटल", page_icon="🏥", layout="wide")
+st.set_page_config(page_title="संजीवन क्लिनिक अँड हॉस्पिटल", page_icon="🏥", layout="wide")
 
 # डॉक्टरांचा आणि क्लिनिकचा फोटो दाखवा
 col1, col2 = st.columns([1, 2])
@@ -71,7 +71,7 @@ with col2:
 
 st.markdown("---")  # एक सुंदर आडवी रेष
 
-st.title("🏥 संजीवनी हॉस्पिटल AI एजंट")
+st.title("🏥 संजीवन क्लिनिक अँड हॉस्पिटल AI एजंट")
 st.write("नमस्कार! मी तुमचा क्लिनिक सहाय्यक आहे. काही विचारायचं आहे का?")
 
 # ==========================================
@@ -86,7 +86,7 @@ with st.sidebar:
         if patient_name and patient_phone:
             try:
                 sheet.append_row([datetime.now().strftime("%Y-%m-%d %H:%M"), patient_name, patient_phone])
-                st.success("अपॉइंटमेंट Google Sheet मध्ये यशस्वीरित्या बुक झाली!")
+                st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे!,दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिक मधुन कॉल येइल")
             except Exception as e:
                 st.error(f"Google Sheet मध्ये सेव्ह करताना एरर आली: {e}")
         else:
