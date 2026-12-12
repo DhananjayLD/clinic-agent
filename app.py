@@ -46,18 +46,9 @@ client = genai.Client(api_key=GEMINI_KEY)
 # 3. Google Sheets Client सेट करा
 # ==========================================
 try:
-    # ==========================================
-# 3. Google Sheets Client सेट करा
-# ==========================================
-GCP_INFO = dict(st.secrets["gcp_service_account"])
-GCP_INFO["key_data"] = GCP_INFO["key_data"].replace("\\n", "\n")
-creds = Credentials.from_service_account_info(
-    GCP_INFO, 
-    scopes=["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
-)
-client_sheet = gspread.authorize(creds)
-sheet = client_sheet.open("Clinic Appointments").sheet1
-doc_sheet = client_sheet.open("Doctor_Private").sheet1
+    GCP_INFO = dict(st.secrets["gcp_service_account"])
+    GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
+    creds = Credentials.from_service_account_info(...)
     client_sheet = gspread.authorize(creds)
     sheet = client_sheet.open("Clinic Appointments").sheet1
     doc_sheet = client_sheet.open("Doctor_Private").sheet1
