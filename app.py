@@ -49,34 +49,33 @@ client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
 # ==========================================
-# 4. Streamlit UI (Professional & Colorful)
+# 4. Streamlit UI (Mobile-Friendly)
 # ==========================================
-st.set_page_config(page_title="संजीवन क्लिनिक अँड हॉस्पिटल", page_icon="🏥", layout="wide")
+st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
-# डॉक्टरांचा आणि क्लिनिकचा फोटो
-col1, col2 = st.columns([1, 2])
+# क्लिनिकचं नाव सर्वात वर
+st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
+
+# डॉक्टरांचा आणि क्लिनिकचा फोटो (एकमेकांच्या शेजारी)
+col1, col2 = st.columns([1, 1])
 with col1:
-    try:
-        st.image("doctor.jpg", caption="Dr. Sarang Vasant Raiter (BHMS)", use_container_width=True)
-    except:
-        st.info("डॉक्टरांचा फोटो इथे दिसेल (doctor.jpg)")
+    st.image("doctor.jpg", caption="Dr. Sarang Vasant Raiter", use_container_width=True)
 with col2:
-    try:
-        st.image("clinic.jpg", caption="संजीवन क्लिनिक अँड हॉस्पिटल", use_container_width=True)
-    except:
-        st.info("क्लिनिकचा फोटो इथे दिसेल (clinic.jpg)")
+    st.image("clinic.jpg", caption="संजीवन क्लिनिक", use_container_width=True)
 
 st.markdown("---")
 
-# शीर्षक
-st.markdown("<h1 style='text-align: center; color: #008080;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल AI एजंट</h1>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; font-size: 18px;'>नमस्कार! मी तुमचा क्लिनिक सहाय्यक आहे. काही विचारायचं आहे का?</p>", unsafe_allow_html=True)
+# ==========================================
+# 5. टॅब्स (Tabs) - मोबाईलसाठी सोपं
+# ==========================================
+tab1, tab2 = st.tabs(["📅 अपॉइंटमेंट बुक करा", "💬 चॅट करा"])
 
 # ==========================================
-# 5. अपॉइंटमेंट फॉर्म (डावीकडचा भाग)
+# टॅब १: अपॉइंटमेंट
 # ==========================================
-with st.sidebar:
-    st.markdown("<h2 style='color: #008080;'>📅 अपॉइंटमेंट बुक करा</h2>", unsafe_allow_html=True)
+with tab1:
+    st.markdown("<h3 style='color: #008080;'>अपॉइंटमेंट बुक करा</h3>", unsafe_allow_html=True)
     patient_name = st.text_input("रुग्णाचे नाव:")
     patient_phone = st.text_input("मोबाईल नंबर:")
     
@@ -95,58 +94,61 @@ with st.sidebar:
             st.error("कृपया नाव आणि मोबाईल नंबर भरा.")
 
 # ==========================================
-# 6. चॅट सेक्शन
+# टॅब २: चॅट (AI)
 # ==========================================
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+with tab2:
+    st.markdown("<h3 style='color: #008080;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
+    
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
 
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
-if prompt := st.chat_input("तुमचा प्रश्न इथे लिहा..."):
-    with st.chat_message("user"):
-        st.markdown(prompt)
-    st.session_state.messages.append({"role": "user", "content": prompt})
+    if prompt := st.chat_input("तुमचा प्रश्न इथे लिहा..."):
+        with st.chat_message("user"):
+            st.markdown(prompt)
+        st.session_state.messages.append({"role": "user", "content": prompt})
 
-    with st.chat_message("assistant"):
-        with st.spinner("विचार करत आहे..."):
-            try:
-                system_prompt = f"""
-                तुम्ही एका क्लिनिकचे AI सहाय्यक आहात. खाली क्लिनिकची माहिती दिली आहे:
-                {CLINIC_INFO}
-                
-                नियम:
-                1. फक्त क्लिनिकच्या माहितीबद्दल उत्तर द्या.
-                2. कोणतेही औषध सुचवू नका. रुग्णाला थेट डॉक्टरांकडे जायला सांगा.
-                3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
-                """
-                
-                contents = []
-                for msg in st.session_state.messages:
-                    role = "user" if msg["role"] == "user" else "model"
-                    contents.append({"role": role, "parts": [{"text": msg["content"]}]})
-                
-                max_retries = 3
-                for attempt in range(max_retries):
-                    try:
-                        response = client.models.generate_content(
-                            model="gemini-3.5-flash-lite",
-                            contents=contents,
-                            config=genai.types.GenerateContentConfig(
-                                system_instruction=system_prompt
+        with st.chat_message("assistant"):
+            with st.spinner("विचार करत आहे..."):
+                try:
+                    system_prompt = f"""
+                    तुम्ही एका क्लिनिकचे AI सहाय्यक आहात. खाली क्लिनिकची माहिती दिली आहे:
+                    {CLINIC_INFO}
+                    
+                    नियम:
+                    1. फक्त क्लिनिकच्या माहितीबद्दल उत्तर द्या.
+                    2. कोणतेही औषध सुचवू नका. रुग्णाला थेट डॉक्टरांकडे जायला सांगा.
+                    3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
+                    """
+                    
+                    contents = []
+                    for msg in st.session_state.messages:
+                        role = "user" if msg["role"] == "user" else "model"
+                        contents.append({"role": role, "parts": [{"text": msg["content"]}]})
+                    
+                    max_retries = 3
+                    for attempt in range(max_retries):
+                        try:
+                            response = client.models.generate_content(
+                                model="gemini-3.5-flash-lite",
+                                contents=contents,
+                                config=genai.types.GenerateContentConfig(
+                                    system_instruction=system_prompt
+                                )
                             )
-                        )
-                        break
-                    except Exception as e:
-                        if "503" in str(e) and attempt < max_retries - 1:
-                            time.sleep(3)
-                        else:
-                            raise e
-                
-                ai_reply = response.text
-                st.markdown(ai_reply)
-                st.session_state.messages.append({"role": "assistant", "content": ai_reply})
-                
-            except Exception as e:
-                st.error(f"एक एरर आली: {e}")
+                            break
+                        except Exception as e:
+                            if "503" in str(e) and attempt < max_retries - 1:
+                                time.sleep(3)
+                            else:
+                                raise e
+                    
+                    ai_reply = response.text
+                    st.markdown(ai_reply)
+                    st.session_state.messages.append({"role": "assistant", "content": ai_reply})
+                    
+                except Exception as e:
+                    st.error(f"एक एरर आली: {e}")
