@@ -33,27 +33,20 @@ CLINIC_INFO = """
 # ==========================================
 # 2. Secrets मधून Keys घ्या
 # ==========================================
-try:
-    GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
-    GCP_INFO = dict(st.secrets["gcp_service_account"])
-except Exception:
-    GEMINI_KEY = "AQ.Ab8RN6I7yc2mvSK6flYpfGk_MLfIBmqx-554xDM3Wfe0_SCngQ" # फक्त लोकल टेस्टिंगसाठी
-    GCP_INFO = None
-
+GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
 client = genai.Client(api_key=GEMINI_KEY)
 
 # ==========================================
-# 3. Google Sheets Client सेट करा
+# 3. Google Sheets Client सेट करा (फक्त एकच शीट)
 # ==========================================
-try:
-    GCP_INFO = dict(st.secrets["gcp_service_account"])
-    GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
-    creds = Credentials.from_service_account_info(...)
-    client_sheet = gspread.authorize(creds)
-    sheet = client_sheet.open("Clinic Appointments").sheet1
-    doc_sheet = client_sheet.open("Doctor_Private").sheet1
-except Exception as e:
-    st.error(f"Google Sheet जोडण्यात अडचण: {e}")
+GCP_INFO = dict(st.secrets["gcp_service_account"])
+GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
+creds = Credentials.from_service_account_info(
+    GCP_INFO, 
+    scopes=["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
+)
+client_sheet = gspread.authorize(creds)
+sheet = client_sheet.open("Clinic Appointments").sheet1
 
 # ==========================================
 # 4. Streamlit UI
@@ -74,27 +67,11 @@ with st.sidebar:
     if st.button("अपॉइंटमेंट निश्चित करा"):
         if patient_name and patient_phone:
             try:
-                # १. Clinic Appointments शीटमध्ये सेव्ह करा
                 sheet.append_row([
                     datetime.now().strftime("%Y-%m-%d %H:%M"),
                     patient_name,
                     patient_phone
                 ])
-                
-                # २. Doctor_Private शीटमध्ये पहिले ४ कॉलम्स टाका
-                doc_sheet.append_row([
-                    "",                                        # Sr no.
-                    datetime.now().strftime("%Y-%m-%d %H:%M"), # Booking Date/Time
-                    patient_name,                              # Patient Name
-                    patient_phone,                             # Mobile number
-                    "",                                        # Appointment Date/Time
-                    "",                                        # Examination
-                    "",                                        # Diagnosis
-                    "",                                        # Fees Paid
-                    "",                                        # Next Visit
-                    ""                                         # Remarks
-                ])
-                
                 st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
             except Exception as e:
                 st.error(f"एरर: {e}")
@@ -138,7 +115,7 @@ if prompt := st.chat_input("तुमचा प्रश्न इथे लि�
                 for attempt in range(max_retries):
                     try:
                         response = client.models.generate_content(
-                            model="gemini-3.8-flash",
+                            model="gemini-2.5-flash",
                             contents=contents,
                             config=genai.types.GenerateContentConfig(
                                 system_instruction=system_prompt
@@ -157,71 +134,3 @@ if prompt := st.chat_input("तुमचा प्रश्न इथे लि�
                 
             except Exception as e:
                 st.error(f"एक एरर आली: {e}")
-
-# ==========================================
-# 7. Doctor Panel (पासवर्डसह)
-# ==========================================
-st.sidebar.markdown("---")
-st.sidebar.header("🔐 Doctor Login")
-
-doctor_password = st.sidebar.text_input("पासवर्ड टाका:", type="password")
-
-if doctor_password == st.secrets.get("DOCTOR_PASSWORD", "doctor123"):
-    st.sidebar.success("लॉग इन झाले!")
-    
-    patient_name_update = st.sidebar.text_input("रुग्णाचे नाव (अपडेटसाठी):")
-    appointment_date = st.sidebar.text_input("अपॉइंटमेंट तारीख (YYYY-MM-DD HH:MM):")
-    examination = st.sidebar.text_area("तपासणी (Symptoms):")
-    diagnosis = st.sidebar.text_area("निदान (Diagnosis):")
-    fees = st.sidebar.text_input("फी (Fees Paid):")
-    next_visit = st.sidebar.date_input("पुढील भेट:")
-    remarks = st.sidebar.text_area("शेरा (Remarks):")
-    
-    if st.sidebar.button("अपडेट करा"):
-        try:
-            cell = doc_sheet.find(patient_name_update)
-            if cell:
-                row = cell.row
-                if appointment_date:
-                    doc_sheet.update(f"E{row}", appointment_date)
-                doc_sheet.update(f"F{row}", examination)
-                doc_sheet.update(f"G{row}", diagnosis)
-                doc_sheet.update(f"H{row}", fees)
-                doc_sheet.update(f"I{row}", str(next_visit))
-                doc_sheet.update(f"J{row}", remarks)
-                st.sidebar.success("माहिती अपडेट झाली!")
-            else:
-                st.sidebar.error("रुग्ण सापडला नाही!")
-        except Exception as e:
-            st.sidebar.error(f"एरर: {e}")
-else:
-    st.sidebar.warning("पासवर्ड टाका किंवा चुकीचा पासवर्ड!")
-
-# ==========================================
-# 8. Analytics Dashboard (डॉक्टरांसाठी प्रगती)
-# ==========================================
-st.sidebar.markdown("---")
-st.sidebar.header("📊 Analytics Dashboard")
-
-if st.sidebar.button("Show Analytics"):
-    try:
-        records = doc_sheet.get_all_records()
-        
-        if len(records) > 0:
-            import pandas as pd
-            df = pd.DataFrame(records)
-            
-            total_patients = len(df)
-            st.metric("एकूण रुग्ण", total_patients)
-            
-            if 'Examination(Symptoms)' in df.columns:
-                completed = df[df['Examination(Symptoms)'].astype(str).str.strip() != ""].shape[0]
-                st.metric("तपासणी पूर्ण", completed)
-            
-            if 'Fees Paid' in df.columns:
-                total_fees = pd.to_numeric(df['Fees Paid'], errors='coerce').sum()
-                st.metric("एकूण फी जमा", f"₹{total_fees}")
-        else:
-            st.info("अजून कोणतीही नोंद नाही.")
-    except Exception as e:
-        st.error(f"डेटा वाचताना एरर आली: {e}")
