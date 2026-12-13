@@ -1,0 +1,6 @@
+[theme]
+primaryColor = "#008080"       # मुख्य रंग (हिरवा-निळा)
+backgroundColor = "#F0F8FF"   # पार्श्वभूमीचा रंग (फिकट निळा)
+secondaryBackgroundColor = "#E0FFFF"  # डावीकडच्या बारचा रंग
+textColor = "#000000"          # मजकुराचा रंग (काळा)
+font = "sans serif"            # फॉन्ट

@@ -37,7 +37,7 @@ GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
 client = genai.Client(api_key=GEMINI_KEY)
 
 # ==========================================
-# 3. Google Sheets Client सेट करा (फक्त एकच शीट)
+# 3. Google Sheets Client सेट करा
 # ==========================================
 GCP_INFO = dict(st.secrets["gcp_service_account"])
 GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
@@ -49,18 +49,34 @@ client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
 # ==========================================
-# 4. Streamlit UI
+# 4. Streamlit UI (Professional & Colorful)
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक अँड हॉस्पिटल", page_icon="🏥", layout="wide")
 
-st.title("🏥 संजीवन क्लिनिक अँड हॉस्पिटल AI एजंट")
-st.write("नमस्कार! मी तुमचा क्लिनिक सहाय्यक आहे. काही विचारायचं आहे का?")
+# डॉक्टरांचा आणि क्लिनिकचा फोटो
+col1, col2 = st.columns([1, 2])
+with col1:
+    try:
+        st.image("doctor.jpg", caption="Dr. Sarang Vasant Raiter (BHMS)", use_container_width=True)
+    except:
+        st.info("डॉक्टरांचा फोटो इथे दिसेल (doctor.jpg)")
+with col2:
+    try:
+        st.image("clinic.jpg", caption="संजीवन क्लिनिक अँड हॉस्पिटल", use_container_width=True)
+    except:
+        st.info("क्लिनिकचा फोटो इथे दिसेल (clinic.jpg)")
+
+st.markdown("---")
+
+# शीर्षक
+st.markdown("<h1 style='text-align: center; color: #008080;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल AI एजंट</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; font-size: 18px;'>नमस्कार! मी तुमचा क्लिनिक सहाय्यक आहे. काही विचारायचं आहे का?</p>", unsafe_allow_html=True)
 
 # ==========================================
 # 5. अपॉइंटमेंट फॉर्म (डावीकडचा भाग)
 # ==========================================
 with st.sidebar:
-    st.header("अपॉइंटमेंट बुक करा")
+    st.markdown("<h2 style='color: #008080;'>📅 अपॉइंटमेंट बुक करा</h2>", unsafe_allow_html=True)
     patient_name = st.text_input("रुग्णाचे नाव:")
     patient_phone = st.text_input("मोबाईल नंबर:")
     
