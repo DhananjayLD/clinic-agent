@@ -1,7 +1,7 @@
 import streamlit as st
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 # Windows मध्ये मराठी अक्षरे व्यवस्थित दिसण्यासाठी
 if sys.platform == 'win32':
@@ -82,8 +82,12 @@ with tab1:
     if st.button("अपॉइंटमेंट निश्चित करा"):
         if patient_name and patient_phone:
             try:
+                # भारतीय वेळ (IST) घ्या
+                IST = timezone(timedelta(hours=5, minutes=30))
+                now_ist = datetime.now(tz=IST)
+                
                 sheet.append_row([
-                    datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    now_ist.strftime("%Y-%m-%d %H:%M"),
                     patient_name,
                     patient_phone
                 ])
