@@ -82,12 +82,22 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
-# डॉक्टरांचा आणि क्लिनिकचा फोटो (एकमेकांच्या शेजारी)
-col1, col2 = st.columns([1, 1])
-with col1:
-    st.image("doctor.jpg", caption="Dr. Sarang Vasant Raiter", use_container_width=True)
-with col2:
-    st.image("clinic.jpg", caption="संजीवन क्लिनिक", use_container_width=True)
+# दोन फोटो एकमेकांच्या शेजारी (मोबाईलवर पण)
+st.markdown(
+    """
+    <div style="display: flex; justify-content: center; gap: 10px;">
+        <div style="text-align: center;">
+            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/doctor.jpg" width="150" style="border-radius: 10px;">
+            <p style="font-size: 12px; margin: 0;">Dr. Sarang Vasant Raiter</p>
+        </div>
+        <div style="text-align: center;">
+            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/clinic.jpg" width="150" style="border-radius: 10px;">
+            <p style="font-size: 12px; margin: 0;">संजीवन क्लिनिक</p>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 st.markdown("---")
 
