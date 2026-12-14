@@ -27,9 +27,8 @@ hide_streamlit_style = """
             footer {visibility: hidden;}
             header {visibility: hidden;}
             .block-container {
-                padding-top: 0rem !important;
+                padding-top: 1rem !important;
                 padding-bottom: 0rem !important;
-                margin-top: -3rem !important;
             }
             </style>
             """
