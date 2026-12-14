@@ -16,6 +16,21 @@ import gspread
 from google.oauth2.service_account import Credentials
 
 # ==========================================
+# 0. Streamlit Page Config (सर्वात आधी)
+# ==========================================
+st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
+
+# Streamlit चं फूटर आणि टूलबार लपवण्यासाठी
+hide_streamlit_style = """
+            <style>
+            #MainMenu {visibility: hidden;}
+            footer {visibility: hidden;}
+            header {visibility: hidden;}
+            </style>
+            """
+st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+
+# ==========================================
 # 1. क्लिनिकची माहिती
 # ==========================================
 CLINIC_INFO = """
@@ -51,18 +66,6 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 # ==========================================
 # 4. Streamlit UI (Mobile-Friendly)
 # ==========================================
-st.set_page_config
-# Streamlit चं फूटर आणि टूलबार लपवण्यासाठी
-hide_streamlit_style = """
-            <style>
-            #MainMenu {visibility: hidden;}
-            footer {visibility: hidden;}
-            header {visibility: hidden;}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
-# क्लिनिकचं नाव सर्वात वर
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
