@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import sys
 import time
@@ -52,13 +53,13 @@ CLINIC_INFO = """
 # ==========================================
 # 2. Secrets मधून Keys घ्या
 # ==========================================
-GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
+import os
+GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_KEY)
-
 # ==========================================
 # 3. Google Sheets Client सेट करा
 # ==========================================
-GCP_INFO = dict(st.secrets["gcp_service_account"])
+GCP_INFO = json.loads(os.environ.get("GCP_SERVICE_ACCOUNT"))
 GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
 creds = Credentials.from_service_account_info(
     GCP_INFO, 
