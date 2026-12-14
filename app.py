@@ -1,5 +1,4 @@
 import streamlit as st
-from streamlit.components.v1 import html
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -35,13 +34,6 @@ hide_streamlit_style = """
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-
-# Streamlit बॅज लपवण्यासाठी (JavaScript)
-html('''
-<script>
-window.top.document.querySelectorAll(`[href*="streamlit.io"]`).forEach(e => e.setAttribute("style", "display: none;"));
-</script>
-''', height=0)
 
 # ==========================================
 # 1. क्लिनिकची माहिती
