@@ -21,11 +21,12 @@ from google.oauth2.service_account import Credentials
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
-# Streamlit चं फूटर लपवण्यासाठी
+# Streamlit चं फूटर, टूलबार आणि वरची रिकामी जागा लपवण्यासाठी
 hide_streamlit_style = """
             <style>
             #MainMenu {visibility: hidden;}
             footer {visibility: hidden;}
+            header {visibility: hidden;}
             .block-container {
                 padding-top: 0rem !important;
                 padding-bottom: 0rem !important;
