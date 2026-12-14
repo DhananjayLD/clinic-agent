@@ -51,7 +51,17 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 # ==========================================
 # 4. Streamlit UI (Mobile-Friendly)
 # ==========================================
-st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
+st.set_page_config
+# Streamlit चं फूटर आणि टूलबार लपवण्यासाठी
+hide_streamlit_style = """
+            <style>
+            #MainMenu {visibility: hidden;}
+            footer {visibility: hidden;}
+            header {visibility: hidden;}
+            </style>
+            """
+st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
 # क्लिनिकचं नाव सर्वात वर
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
