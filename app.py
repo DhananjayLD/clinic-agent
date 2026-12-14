@@ -1,5 +1,4 @@
 import streamlit as st
-from streamlit.components.v1 import html
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -21,27 +20,15 @@ from google.oauth2.service_account import Credentials
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
-# Streamlit चं फूटर, टूलबार आणि वरची रिकामी जागा लपवण्यासाठी
+# Streamlit चं फूटर आणि टूलबार लपवण्यासाठी
 hide_streamlit_style = """
             <style>
             #MainMenu {visibility: hidden;}
             footer {visibility: hidden;}
             header {visibility: hidden;}
-            .block-container {
-                padding-top: 0rem !important;
-                padding-bottom: 0rem !important;
-                margin-top: -3rem !important;
-            }
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-
-# Streamlit बॅज लपवण्यासाठी (JavaScript)
-html('''
-<script>
-window.top.document.querySelectorAll(`[href*="streamlit.io"]`).forEach(e => e.setAttribute("style", "display: none;"));
-</script>
-''', height=0)
 
 # ==========================================
 # 1. क्लिनिकची माहिती
