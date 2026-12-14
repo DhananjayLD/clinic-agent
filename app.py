@@ -1,4 +1,4 @@
-import streamlit as st
+import streamlit as st from streamlit.components.v1 import html
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -19,7 +19,12 @@ from google.oauth2.service_account import Credentials
 # 0. Streamlit Page Config (सर्वात आधी)
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
-
+# Streamlit बॅज लपवण्यासाठी
+html('''
+<script>
+window.top.document.querySelectorAll(`[href*="streamlit.io"]`).forEach(e => e.setAttribute("style", "display: none;"));
+</script>
+''')
 # Streamlit चं फूटर आणि टूलबार लपवण्यासाठी
 hide_streamlit_style = """
             <style>
