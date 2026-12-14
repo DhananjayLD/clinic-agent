@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit.components.v1 import html
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -20,12 +21,11 @@ from google.oauth2.service_account import Credentials
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
-# Streamlit चं फूटर, टूलबार आणि वरची रिकामी जागा लपवण्यासाठी
+# Streamlit चं फूटर लपवण्यासाठी
 hide_streamlit_style = """
             <style>
             #MainMenu {visibility: hidden;}
             footer {visibility: hidden;}
-            header {visibility: hidden;}
             .block-container {
                 padding-top: 0rem !important;
                 padding-bottom: 0rem !important;
@@ -34,6 +34,13 @@ hide_streamlit_style = """
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+
+# Streamlit बॅज लपवण्यासाठी (JavaScript)
+html('''
+<script>
+window.top.document.querySelectorAll(`[href*="streamlit.io"]`).forEach(e => e.setAttribute("style", "display: none;"));
+</script>
+''', height=0)
 
 # ==========================================
 # 1. क्लिनिकची माहिती
@@ -74,22 +81,12 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
-# दोन फोटो एकमेकांच्या शेजारी (मोबाईलवर पण)
-st.markdown(
-    """
-    <div style="display: flex; justify-content: center; gap: 10px;">
-        <div style="text-align: center;">
-            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/doctor.jpg" width="150" style="border-radius: 10px;">
-            <p style="font-size: 12px; margin: 0;">Dr. Sarang Vasant Raiter</p>
-        </div>
-        <div style="text-align: center;">
-            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/clinic.jpg" width="150" style="border-radius: 10px;">
-            <p style="font-size: 12px; margin: 0;">संजीवन क्लिनिक</p>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+# डॉक्टरांचा आणि क्लिनिकचा फोटो (एकमेकांच्या शेजारी)
+col1, col2 = st.columns([1, 1])
+with col1:
+    st.image("doctor.jpg", caption="Dr. Sarang Vasant Raiter", use_container_width=True)
+with col2:
+    st.image("clinic.jpg", caption="संजीवन क्लिनिक", use_container_width=True)
 
 st.markdown("---")
 
