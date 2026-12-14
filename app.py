@@ -61,8 +61,7 @@ hide_streamlit_style = """
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
-
+st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 # क्लिनिकचं नाव सर्वात वर
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
