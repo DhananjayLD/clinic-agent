@@ -85,11 +85,25 @@ def send_telegram_notification(name, phone, now_ist):
     try:
         bot_token = st.secrets["TELEGRAM_CLINIC_TOKEN"]
         chat_id = st.secrets["TELEGRAM_CLINIC_CHAT_ID"]
-        message = f"🏥 नवीन अपॉइंटमेंट!..."
+
+        message = (
+            f"🏥 नवीन अपॉइंटमेंट!\n"
+            f"रुग्ण: {name}\n"
+            f"मोबाईल: {phone}\n"
+            f"वेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}"
+        )
+
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-        requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=10)
+        response = requests.post(
+            url,
+            json={"chat_id": chat_id, "text": message},
+            timeout=10
+        )
+        print(f"DEBUG Status: {response.status_code}")
+        print(f"DEBUG Body: {response.text}")
     except Exception as e:
         print(f"Telegram Exception: {e}")
+
 # ==========================================
 # 5. Streamlit UI (Mobile-Friendly)
 # ==========================================
