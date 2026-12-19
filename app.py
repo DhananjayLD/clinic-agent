@@ -83,9 +83,8 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 # ==========================================
 def send_telegram_notification(name, phone, now_ist):
     try:
-        bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
-        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
-
+        bot_token = st.secrets["TELEGRAM_CLINIC_TOKEN"]
+        chat_id = st.secrets["TELEGRAM_CLINIC_CHAT_ID"]
         message = f"🏥 नवीन अपॉइंटमेंट!..."
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
         requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=10)
