@@ -79,14 +79,30 @@ client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
 # ==========================================
-# 4. Telegram Settings
+# 4. Telegram Notification Function
 # ==========================================
-try:
-    TELEGRAM_TOKEN = st.secrets["TELEGRAM_TOKEN"]
-    TELEGRAM_CHAT_ID = st.secrets["TELEGRAM_CHAT_ID"]
-except Exception:
-    TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-    TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+def send_telegram_notification(name, phone, now_ist):
+    """नवीन अपॉइंटमेंटची notification Telegram वर पाठवा"""
+    try:
+        bot_token = st.secrets["TELEGRAM_TOKEN"]
+        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+
+        message = f"""🏥 नवीन अपॉइंटमेंट!
+
+👤 रुग्ण: {name}
+📱 मोबाईल: {phone}
+🕐 वेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}
+
+कृपया पुष्टी करा!"""
+
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        requests.post(url, json={
+            "chat_id": chat_id,
+            "text": message,
+        }, timeout=10)
+
+    except Exception as e:
+        print(f"Telegram Exception: {e}")
 
 # ==========================================
 # 5. Streamlit UI (Mobile-Friendly)
@@ -125,30 +141,16 @@ with tab1:
     if st.button("अपॉइंटमेंट निश्चित करा"):
         if patient_name and patient_phone:
             try:
-                # भारतीय वेळ (IST) घ्या
                 IST = timezone(timedelta(hours=5, minutes=30))
                 now_ist = datetime.now(tz=IST)
 
-                # Google Sheet मध्ये सेव्ह करा
                 sheet.append_row([
                     now_ist.strftime("%Y-%m-%d %H:%M"),
                     patient_name,
                     patient_phone
                 ])
 
-                # Telegram Notification
-                message = (
-                    f"🏥 नवीन अपॉइंटमेंट!\n"
-                    f"रुग्ण: {patient_name}\n"
-                    f"मोबाईल: {patient_phone}\n"
-                    f"वेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}"
-                )
-                url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-                requests.post(
-                    url,
-                    data={"chat_id": TELEGRAM_CHAT_ID, "text": message},
-                    timeout=10
-                )
+                send_telegram_notification(patient_name, patient_phone, now_ist)
 
                 st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
             except Exception as e:
