@@ -49,8 +49,8 @@ CLINIC_INFO = """
 कागदपत्रे: कृपया जुने वैद्यकीय रिपोर्ट्स घेऊन या.
 आपत्कालीन: जर तातडीची गरज असेल तर कृपया थेट क्लिनिकला भेट द्या किंवा १०८ वर कॉल करा.
 """
-TELEGRAM_TOKEN = "9179917021:AAEImw6KmnYWGT5WhU2xbB2j8ZV7vruUaPM"
-TELEGRAM_CHAT_ID = "9282463532"
+TELEGRAM_TOKEN = st.secrets["TELEGRAM_TOKEN"]
+TELEGRAM_CHAT_ID = st.secrets["TELEGRAM_CHAT_ID"]
 # ==========================================
 # 2. Secrets मधून Keys घ्या
 # ==========================================
