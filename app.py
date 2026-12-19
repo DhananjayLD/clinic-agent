@@ -1,7 +1,9 @@
 import streamlit as st
-import requests
+import os
+import json
 import sys
 import time
+import requests
 from datetime import datetime, timezone, timedelta
 
 # Windows मध्ये मराठी अक्षरे व्यवस्थित दिसण्यासाठी
@@ -49,28 +51,45 @@ CLINIC_INFO = """
 कागदपत्रे: कृपया जुने वैद्यकीय रिपोर्ट्स घेऊन या.
 आपत्कालीन: जर तातडीची गरज असेल तर कृपया थेट क्लिनिकला भेट द्या किंवा १०८ वर कॉल करा.
 """
-TELEGRAM_TOKEN = st.secrets["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = st.secrets["TELEGRAM_CHAT_ID"]
+
 # ==========================================
-# 2. Secrets मधून Keys घ्या
+# 2. Secrets / Environment Variables मधून Keys घ्या
 # ==========================================
-GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
+try:
+    GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
+
 client = genai.Client(api_key=GEMINI_KEY)
 
 # ==========================================
 # 3. Google Sheets Client सेट करा
 # ==========================================
-GCP_INFO = dict(st.secrets["gcp_service_account"])
+try:
+    GCP_INFO = dict(st.secrets["gcp_service_account"])
+except Exception:
+    GCP_INFO = json.loads(os.environ.get("GCP_SERVICE_ACCOUNT"))
+
 GCP_INFO["private_key"] = GCP_INFO["private_key"].replace("\\n", "\n")
 creds = Credentials.from_service_account_info(
-    GCP_INFO, 
+    GCP_INFO,
     scopes=["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
 )
 client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
 # ==========================================
-# 4. Streamlit UI (Mobile-Friendly)
+# 4. Telegram Settings
+# ==========================================
+try:
+    TELEGRAM_TOKEN = st.secrets["TELEGRAM_TOKEN"]
+    TELEGRAM_CHAT_ID = st.secrets["TELEGRAM_CHAT_ID"]
+except Exception:
+    TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
+    TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+
+# ==========================================
+# 5. Streamlit UI (Mobile-Friendly)
 # ==========================================
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
@@ -91,7 +110,7 @@ st.markdown(
 st.markdown("---")
 
 # ==========================================
-# 5. टॅब्स (Tabs) - मोबाईलसाठी सोपं
+# 6. टॅब्स (Tabs) - मोबाईलसाठी सोपं
 # ==========================================
 tab1, tab2 = st.tabs(["📅 अपॉइंटमेंट बुक करा", "💬 चॅट करा"])
 
@@ -102,22 +121,35 @@ with tab1:
     st.markdown("<h3 style='color: #008080;'>अपॉइंटमेंट बुक करा</h3>", unsafe_allow_html=True)
     patient_name = st.text_input("रुग्णाचे नाव:")
     patient_phone = st.text_input("मोबाईल नंबर:")
-    
+
     if st.button("अपॉइंटमेंट निश्चित करा"):
         if patient_name and patient_phone:
             try:
                 # भारतीय वेळ (IST) घ्या
                 IST = timezone(timedelta(hours=5, minutes=30))
                 now_ist = datetime.now(tz=IST)
-                
-                try:
-    # सर्व कोड आत (indented) असावा
-    sheet.append_row([...])
-    message = f"🏥 नवीन अपॉइंटमेंट!..."
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": message}, timeout=10)
-except Exception as e:
-    st.error(f"एरर: {e}")
+
+                # Google Sheet मध्ये सेव्ह करा
+                sheet.append_row([
+                    now_ist.strftime("%Y-%m-%d %H:%M"),
+                    patient_name,
+                    patient_phone
+                ])
+
+                # Telegram Notification
+                message = (
+                    f"🏥 नवीन अपॉइंटमेंट!\n"
+                    f"रुग्ण: {patient_name}\n"
+                    f"मोबाईल: {patient_phone}\n"
+                    f"वेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}"
+                )
+                url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+                requests.post(
+                    url,
+                    data={"chat_id": TELEGRAM_CHAT_ID, "text": message},
+                    timeout=10
+                )
+
                 st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
             except Exception as e:
                 st.error(f"एरर: {e}")
@@ -129,7 +161,7 @@ except Exception as e:
 # ==========================================
 with tab2:
     st.markdown("<h3 style='color: #008080;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
-    
+
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
@@ -148,18 +180,18 @@ with tab2:
                     system_prompt = f"""
                     तुम्ही एका क्लिनिकचे AI सहाय्यक आहात. खाली क्लिनिकची माहिती दिली आहे:
                     {CLINIC_INFO}
-                    
+
                     नियम:
                     1. फक्त क्लिनिकच्या माहितीबद्दल उत्तर द्या.
                     2. कोणतेही औषध सुचवू नका. रुग्णाला थेट डॉक्टरांकडे जायला सांगा.
                     3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
                     """
-                    
+
                     contents = []
                     for msg in st.session_state.messages:
                         role = "user" if msg["role"] == "user" else "model"
                         contents.append({"role": role, "parts": [{"text": msg["content"]}]})
-                    
+
                     max_retries = 3
                     for attempt in range(max_retries):
                         try:
@@ -176,11 +208,10 @@ with tab2:
                                 time.sleep(3)
                             else:
                                 raise e
-                    
+
                     ai_reply = response.text
                     st.markdown(ai_reply)
                     st.session_state.messages.append({"role": "assistant", "content": ai_reply})
-                    
+
                 except Exception as e:
                     st.error(f"एक एरर आली: {e}")
-
