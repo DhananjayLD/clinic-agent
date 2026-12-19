@@ -1,4 +1,5 @@
 import streamlit as st
+import requests
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -48,7 +49,8 @@ CLINIC_INFO = """
 कागदपत्रे: कृपया जुने वैद्यकीय रिपोर्ट्स घेऊन या.
 आपत्कालीन: जर तातडीची गरज असेल तर कृपया थेट क्लिनिकला भेट द्या किंवा १०८ वर कॉल करा.
 """
-
+TELEGRAM_TOKEN = "9179917021:AAEImw6KmnYWGT5WhU2xbB2j8ZV7vruUaPM"
+TELEGRAM_CHAT_ID = "9282463532"
 # ==========================================
 # 2. Secrets मधून Keys घ्या
 # ==========================================
@@ -113,6 +115,13 @@ with tab1:
                     patient_name,
                     patient_phone
                 ])
+                # Telegram Notification
+message = f"🏥 नवीन अपॉइंटमेंट!\nरुग्ण: {patient_name}\nमोबाईल: {patient_phone}\nवेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}"
+url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+try:
+    requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": message}, timeout=10)
+except Exception as e:
+    print(f"Telegram error: {e}")
                 st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
             except Exception as e:
                 st.error(f"एरर: {e}")
