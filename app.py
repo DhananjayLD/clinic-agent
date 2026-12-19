@@ -110,18 +110,14 @@ with tab1:
                 IST = timezone(timedelta(hours=5, minutes=30))
                 now_ist = datetime.now(tz=IST)
                 
-                sheet.append_row([
-                    now_ist.strftime("%Y-%m-%d %H:%M"),
-                    patient_name,
-                    patient_phone
-                ])
-                # Telegram Notification
-message = f"🏥 नवीन अपॉइंटमेंट!\nरुग्ण: {patient_name}\nमोबाईल: {patient_phone}\nवेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}"
-url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-try:
+                try:
+    # सर्व कोड आत (indented) असावा
+    sheet.append_row([...])
+    message = f"🏥 नवीन अपॉइंटमेंट!..."
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": message}, timeout=10)
 except Exception as e:
-    print(f"Telegram error: {e}")
+    st.error(f"एरर: {e}")
                 st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
             except Exception as e:
                 st.error(f"एरर: {e}")
