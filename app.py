@@ -82,28 +82,15 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 # 4. Telegram Notification Function
 # ==========================================
 def send_telegram_notification(name, phone, now_ist):
-    """नवीन अपॉइंटमेंटची notification Telegram वर पाठवा"""
     try:
         bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
-chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
 
-        message = f"""🏥 नवीन अपॉइंटमेंट!
-
-👤 रुग्ण: {name}
-📱 मोबाईल: {phone}
-🕐 वेळ: {now_ist.strftime('%Y-%m-%d %H:%M')}
-
-कृपया पुष्टी करा!"""
-
+        message = f"🏥 नवीन अपॉइंटमेंट!..."
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-        requests.post(url, json={
-            "chat_id": chat_id,
-            "text": message,
-        }, timeout=10)
-
+        requests.post(url, json={"chat_id": chat_id, "text": message}, timeout=10)
     except Exception as e:
         print(f"Telegram Exception: {e}")
-
 # ==========================================
 # 5. Streamlit UI (Mobile-Friendly)
 # ==========================================
