@@ -84,8 +84,8 @@ sheet = client_sheet.open("Clinic Appointments").sheet1
 def send_telegram_notification(name, phone, now_ist):
     """नवीन अपॉइंटमेंटची notification Telegram वर पाठवा"""
     try:
-        bot_token = st.secrets["TELEGRAM_TOKEN"]
-        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+        bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
+chat_id = st.secrets["TELEGRAM_CHAT_ID"]
 
         message = f"""🏥 नवीन अपॉइंटमेंट!
 
