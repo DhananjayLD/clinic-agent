@@ -108,18 +108,6 @@ def send_telegram_notification(name, phone, now_ist):
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
-st.markdown(
-    """
-    <div style="display: flex; justify-content: center;">
-        <div style="text-align: center;">
-            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/clinic.jpg" width="200" style="border-radius: 10px;">
-            <p style="font-size: 12px; margin: 0;">संजीवन क्लिनिक</p>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
 st.markdown("---")
 
 # ==========================================
@@ -212,15 +200,21 @@ with tab2:
                     st.markdown(ai_reply)
                     st.session_state.messages.append({"role": "assistant", "content": ai_reply})
 
-                    # उत्तर आल्यावर आपोआप खाली स्क्रोल करा
-                    st.markdown(
-                        """
-                        <script>
-                        window.scrollTo(0, document.body.scrollHeight);
-                        </script>
-                        """,
-                        unsafe_allow_html=True
-                    )
-
                 except Exception as e:
                     st.error(f"एक एरर आली: {e}")
+
+# ==========================================
+# 7. क्लिनिक फोटो (सगळ्यात खाली)
+# ==========================================
+st.markdown("---")
+st.markdown(
+    """
+    <div style="display: flex; justify-content: center;">
+        <div style="text-align: center;">
+            <img src="https://raw.githubusercontent.com/DhananjayLD/clinic-agent/main/clinic.jpg" width="200" style="border-radius: 10px;">
+            <p style="font-size: 12px; margin: 0;">संजीवन क्लिनिक</p>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
