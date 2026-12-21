@@ -78,10 +78,11 @@ creds = Credentials.from_service_account_info(
 client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
+
 # ==========================================
 # 4. Telegram Notification Function
 # ==========================================
-def send_telegram_notification(name, phone, now_ist):
+def def send_telegram_notification(name, phone, now_ist):
     try:
         bot_token = st.secrets["TELEGRAM_CLINIC_TOKEN"]
         chat_id = st.secrets["TELEGRAM_CLINIC_CHAT_ID"]
@@ -103,7 +104,6 @@ def send_telegram_notification(name, phone, now_ist):
         print(f"DEBUG Body: {response.text}")
     except Exception as e:
         print(f"Telegram Exception: {e}")
-
 # ==========================================
 # 5. Streamlit UI (Mobile-Friendly)
 # ==========================================
@@ -150,11 +150,16 @@ with tab1:
                     patient_phone
                 ])
 
-                send_telegram_notification(patient_name, patient_phone, now_ist)
+                tg_success, tg_message = send_telegram_notification(
+    patient_name, patient_phone, now_ist
+)
 
-                st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
-            except Exception as e:
-                st.error(f"एरर: {e}")
+st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे!")
+
+if tg_success:
+    st.success("Telegram Notification पाठवली!")
+else:
+    st.warning(f"Telegram Notification Error: {tg_message}")
         else:
             st.error("कृपया नाव आणि मोबाईल नंबर भरा.")
 
