@@ -149,9 +149,13 @@ with tab1:
 with tab2:
     st.markdown("<h3 style='color: #008080;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
 
+    # उत्तर दाखवण्यासाठी वरचा कंटेनर
+    reply_container = st.container()
+
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
+    # आधीचे मेसेजेस खाली दाखवा
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -161,47 +165,51 @@ with tab2:
             st.markdown(prompt)
         st.session_state.messages.append({"role": "user", "content": prompt})
 
-        with st.chat_message("assistant"):
-            with st.spinner("विचार करत आहे..."):
-                try:
-                    system_prompt = f"""
-                    तुम्ही एका क्लिनिकचे AI सहाय्यक आहात. खाली क्लिनिकची माहिती दिली आहे:
-                    {CLINIC_INFO}
+        with st.spinner("विचार करत आहे..."):
+            try:
+                system_prompt = f"""
+                तुम्ही एका क्लिनिकचे AI सहाय्यक आहात. खाली क्लिनिकची माहिती दिली आहे:
+                {CLINIC_INFO}
 
-                    नियम:
-                    1. फक्त क्लिनिकच्या माहितीबद्दल उत्तर द्या.
-                    2. कोणतेही औषध सुचवू नका. रुग्णाला थेट डॉक्टरांकडे जायला सांगा.
-                    3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
-                    """
+                नियम:
+                1. फक्त क्लिनिकच्या माहितीबद्दल उत्तर द्या.
+                2. कोणतेही औषध सुचवू नका. रुग्णाला थेट डॉक्टरांकडे जायला सांगा.
+                3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
+                """
 
-                    contents = []
-                    for msg in st.session_state.messages:
-                        role = "user" if msg["role"] == "user" else "model"
-                        contents.append({"role": role, "parts": [{"text": msg["content"]}]})
+                contents = []
+                for msg in st.session_state.messages:
+                    role = "user" if msg["role"] == "user" else "model"
+                    contents.append({"role": role, "parts": [{"text": msg["content"]}]})
 
-                    max_retries = 3
-                    for attempt in range(max_retries):
-                        try:
-                            response = client.models.generate_content(
-                                model="gemini-3.5-flash-lite",
-                                contents=contents,
-                                config=genai.types.GenerateContentConfig(
-                                    system_instruction=system_prompt
-                                )
+                max_retries = 3
+                for attempt in range(max_retries):
+                    try:
+                        response = client.models.generate_content(
+                            model="gemini-3.5-flash-lite",
+                            contents=contents,
+                            config=genai.types.GenerateContentConfig(
+                                system_instruction=system_prompt
                             )
-                            break
-                        except Exception as e:
-                            if "503" in str(e) and attempt < max_retries - 1:
-                                time.sleep(3)
-                            else:
-                                raise e
+                        )
+                        break
+                    except Exception as e:
+                        if "503" in str(e) and attempt < max_retries - 1:
+                            time.sleep(3)
+                        else:
+                            raise e
 
-                    ai_reply = response.text
-                    st.markdown(ai_reply)
-                    st.session_state.messages.append({"role": "assistant", "content": ai_reply})
+                ai_reply = response.text
 
-                except Exception as e:
-                    st.error(f"एक एरर आली: {e}")
+                # उत्तर वरच्या कंटेनरमध्ये दाखवा
+                with reply_container:
+                    with st.chat_message("assistant"):
+                        st.markdown(ai_reply)
+
+                st.session_state.messages.append({"role": "assistant", "content": ai_reply})
+
+            except Exception as e:
+                st.error(f"एक एरर आली: {e}")
 
 # ==========================================
 # 7. क्लिनिक फोटो (सगळ्यात खाली)
