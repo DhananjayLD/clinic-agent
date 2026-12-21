@@ -111,8 +111,20 @@ st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-
 st.markdown("---")
 
 # ==========================================
-# 6. टॅब्स
+# 6. टॅब्स (मोठे आणि बोल्ड)
 # ==========================================
+st.markdown(
+    """
+    <style>
+    .stTabs [data-baseweb="tab-list"] button [data-testid="stMarkdownContainer"] p {
+        font-size: 22px !important;
+        font-weight: 800 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 tab1, tab2 = st.tabs(["📅 अपॉइंटमेंट बुक करा", "💬 चॅट करा"])
 
 # ==========================================
