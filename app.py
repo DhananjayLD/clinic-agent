@@ -31,9 +31,6 @@ hide_streamlit_style = """
                 padding-top: 1rem !important;
                 padding-bottom: 0rem !important;
             }
-            .stApp {
-                scroll-behavior: smooth;
-            }
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
@@ -152,21 +149,10 @@ with tab1:
 with tab2:
     st.markdown("<h3 style='color: #008080;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
 
-    # आधीचे मेसेजेस दाखवा
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
-
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
-    # उत्तरासाठी स्थिर जागा (प्रश्नाच्या खाली)
-    reply_placeholder = st.empty()
-
     if prompt := st.chat_input("तुमचा प्रश्न इथे लिहा..."):
+        # चालू प्रश्न दाखवा
         with st.chat_message("user"):
             st.markdown(prompt)
-        st.session_state.messages.append({"role": "user", "content": prompt})
 
         with st.spinner("विचार करत आहे..."):
             try:
@@ -180,36 +166,19 @@ with tab2:
                 3. जर रुग्णाला तातडीची गरज असेल, तर लगेच रुग्णालयात जायला सांगा.
                 """
 
-                contents = []
-                for msg in st.session_state.messages:
-                    role = "user" if msg["role"] == "user" else "model"
-                    contents.append({"role": role, "parts": [{"text": msg["content"]}]})
-
-                max_retries = 3
-                for attempt in range(max_retries):
-                    try:
-                        response = client.models.generate_content(
-                            model="gemini-3.5-flash-lite",
-                            contents=contents,
-                            config=genai.types.GenerateContentConfig(
-                                system_instruction=system_prompt
-                            )
-                        )
-                        break
-                    except Exception as e:
-                        if "503" in str(e) and attempt < max_retries - 1:
-                            time.sleep(3)
-                        else:
-                            raise e
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                    config=genai.types.GenerateContentConfig(
+                        system_instruction=system_prompt
+                    )
+                )
 
                 ai_reply = response.text
 
-                # उत्तर स्थिर जागेत दाखवा (प्रश्नाच्या खाली)
-                with reply_placeholder.container():
-                    with st.chat_message("assistant"):
-                        st.markdown(ai_reply)
-
-                st.session_state.messages.append({"role": "assistant", "content": ai_reply})
+                # चालू उत्तर दाखवा
+                with st.chat_message("assistant"):
+                    st.markdown(ai_reply)
 
             except Exception as e:
                 st.error(f"एक एरर आली: {e}")
