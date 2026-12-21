@@ -212,5 +212,15 @@ with tab2:
                     st.markdown(ai_reply)
                     st.session_state.messages.append({"role": "assistant", "content": ai_reply})
 
+                    # उत्तर आल्यावर आपोआप खाली स्क्रोल करा
+                    st.markdown(
+                        """
+                        <script>
+                        window.scrollTo(0, document.body.scrollHeight);
+                        </script>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
                 except Exception as e:
                     st.error(f"एक एरर आली: {e}")
