@@ -31,6 +31,9 @@ hide_streamlit_style = """
                 padding-top: 1rem !important;
                 padding-bottom: 0rem !important;
             }
+            .stApp {
+                scroll-behavior: smooth;
+            }
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
@@ -149,16 +152,16 @@ with tab1:
 with tab2:
     st.markdown("<h3 style='color: #008080;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
 
-    # उत्तर दाखवण्यासाठी वरचा कंटेनर
-    reply_container = st.container()
-
+    # आधीचे मेसेजेस दाखवा
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
-    # आधीचे मेसेजेस खाली दाखवा
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+
+    # उत्तरासाठी स्थिर जागा (प्रश्नाच्या खाली)
+    reply_placeholder = st.empty()
 
     if prompt := st.chat_input("तुमचा प्रश्न इथे लिहा..."):
         with st.chat_message("user"):
@@ -201,8 +204,8 @@ with tab2:
 
                 ai_reply = response.text
 
-                # उत्तर वरच्या कंटेनरमध्ये दाखवा
-                with reply_container:
+                # उत्तर स्थिर जागेत दाखवा (प्रश्नाच्या खाली)
+                with reply_placeholder.container():
                     with st.chat_message("assistant"):
                         st.markdown(ai_reply)
 
