@@ -6,7 +6,6 @@ import time
 import requests
 from datetime import datetime, timezone, timedelta
 
-# Windows मध्ये मराठी अक्षरे व्यवस्थित दिसण्यासाठी
 if sys.platform == 'win32':
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -19,11 +18,10 @@ import gspread
 from google.oauth2.service_account import Credentials
 
 # ==========================================
-# 0. Streamlit Page Config (सर्वात आधी)
+# 0. Streamlit Page Config
 # ==========================================
 st.set_page_config(page_title="संजीवन क्लिनिक", page_icon="🏥", layout="centered")
 
-# Streamlit चं फूटर, टूलबार आणि वरची रिकामी जागा लपवण्यासाठी CSS
 hide_streamlit_style = """
             <style>
             #MainMenu {visibility: hidden;}
@@ -53,7 +51,7 @@ CLINIC_INFO = """
 """
 
 # ==========================================
-# 2. Secrets / Environment Variables मधून Keys घ्या
+# 2. Gemini API Key
 # ==========================================
 try:
     GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
@@ -63,7 +61,7 @@ except Exception:
 client = genai.Client(api_key=GEMINI_KEY)
 
 # ==========================================
-# 3. Google Sheets Client सेट करा
+# 3. Google Sheets Client
 # ==========================================
 try:
     GCP_INFO = dict(st.secrets["gcp_service_account"])
@@ -78,11 +76,10 @@ creds = Credentials.from_service_account_info(
 client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Clinic Appointments").sheet1
 
-
 # ==========================================
 # 4. Telegram Notification Function
 # ==========================================
-def def send_telegram_notification(name, phone, now_ist):
+def send_telegram_notification(name, phone, now_ist):
     try:
         bot_token = st.secrets["TELEGRAM_CLINIC_TOKEN"]
         chat_id = st.secrets["TELEGRAM_CLINIC_CHAT_ID"]
@@ -104,13 +101,13 @@ def def send_telegram_notification(name, phone, now_ist):
         print(f"DEBUG Body: {response.text}")
     except Exception as e:
         print(f"Telegram Exception: {e}")
+
 # ==========================================
-# 5. Streamlit UI (Mobile-Friendly)
+# 5. Streamlit UI
 # ==========================================
 st.markdown("<h1 style='text-align: center; color: #008080; font-size: 26px; margin-bottom: 0;'>🏥 संजीवन क्लिनिक अँड हॉस्पिटल</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
-# फक्त क्लिनिकचा फोटो
 st.markdown(
     """
     <div style="display: flex; justify-content: center;">
@@ -126,7 +123,7 @@ st.markdown(
 st.markdown("---")
 
 # ==========================================
-# 6. टॅब्स (Tabs) - मोबाईलसाठी सोपं
+# 6. टॅब्स
 # ==========================================
 tab1, tab2 = st.tabs(["📅 अपॉइंटमेंट बुक करा", "💬 चॅट करा"])
 
@@ -150,16 +147,11 @@ with tab1:
                     patient_phone
                 ])
 
-                tg_success, tg_message = send_telegram_notification(
-    patient_name, patient_phone, now_ist
-)
+                send_telegram_notification(patient_name, patient_phone, now_ist)
 
-st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे!")
-
-if tg_success:
-    st.success("Telegram Notification पाठवली!")
-else:
-    st.warning(f"Telegram Notification Error: {tg_message}")
+                st.success("अपॉइंटमेंट यशस्वीरित्या बुक झाली आहे! दिवस आणि वेळ पुष्टी करण्यासाठी तुम्हाला क्लिनिकमधून कॉल येईल.")
+            except Exception as e:
+                st.error(f"एरर: {e}")
         else:
             st.error("कृपया नाव आणि मोबाईल नंबर भरा.")
 
